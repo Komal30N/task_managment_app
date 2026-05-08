@@ -3,7 +3,11 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
-  static const String baseUrl = 'http://127.0.0.1:8000/api'; // Use 10.0.2.2 for Android Emulator
+  static const String _defaultLocalBaseUrl = 'http://127.0.0.1:8000/api';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: _defaultLocalBaseUrl,
+  );
 
   Future<bool> login(String username, String password) async {
     try {

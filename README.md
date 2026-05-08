@@ -48,3 +48,48 @@ A full-stack, responsive Project Management application built to streamline team
 2. Install dependencies: `flutter pub get`
 3. Make sure the backend is running on `localhost:8000`. (If running on Android emulator, the app automatically routes to `10.0.2.2`).
 4. Run the app: `flutter run`
+
+## Railway Deployment (Backend + Frontend)
+
+Deploy this repository to Railway as two services in one Railway project:
+
+1. **backend** service (Django API)
+2. **frontend** service (Flutter web static site)
+
+### 1) Backend Service (Django)
+
+In Railway, create a new service from this repo and set the root directory to `backend`.
+
+Add these environment variables in the backend service:
+
+- `DJANGO_SECRET_KEY`: a strong random secret
+- `DJANGO_DEBUG`: `False`
+- `DJANGO_ALLOWED_HOSTS`: backend Railway domain, for example `my-backend.up.railway.app`
+- `CORS_ALLOWED_ORIGINS`: frontend URL, for example `https://my-frontend.up.railway.app`
+- `CSRF_TRUSTED_ORIGINS`: frontend URL, for example `https://my-frontend.up.railway.app`
+- `DATABASE_URL`: from Railway PostgreSQL plugin
+- `DATABASE_SSL_REQUIRE`: `true`
+
+Then attach a Railway PostgreSQL database plugin and reference its `DATABASE_URL` in this backend service.
+
+### 2) Frontend Service (Flutter Web)
+
+Create a second Railway service from the same repo and set the root directory to `frontend`.
+
+Add this environment variable in the frontend service:
+
+- `API_BASE_URL`: full backend API base URL, for example `https://my-backend.up.railway.app/api`
+
+The frontend Docker build uses this value at build time.
+
+### 3) Deploy Order
+
+1. Deploy backend first and copy its public Railway URL.
+2. Set frontend `API_BASE_URL` to that backend URL + `/api`.
+3. Redeploy frontend.
+
+### 4) Verify
+
+- Open frontend Railway URL.
+- Create a user, log in, and verify dashboard/projects/tasks endpoints.
+- If browser shows CORS/CSRF errors, confirm backend `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` exactly match the frontend origin.
